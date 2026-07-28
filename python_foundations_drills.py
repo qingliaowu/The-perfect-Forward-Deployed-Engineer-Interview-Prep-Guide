@@ -11,17 +11,10 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from enum import Enum
 import json
-from pathlib import Path
 from typing import Any, Iterable
 
-
-class Severity(str, Enum):
-    LOW = "low"
-    MEDIUM = "medium"
-    HIGH = "high"
-    CRITICAL = "critical"
+from shared_utils import normalize_text
 
 
 @dataclass(frozen=True)
@@ -41,7 +34,7 @@ def parse_iso_datetime(value: str) -> datetime:
 
 
 def normalize_customer_name(value: str) -> str:
-    return " ".join(value.strip().split()).title()
+    return normalize_text(value).title()
 
 
 def parse_usage_events(raw_events: Iterable[dict[str, Any]]) -> list[UsageEvent]:
@@ -89,11 +82,6 @@ def adoption_summary(events: list[UsageEvent]) -> dict[str, Any]:
         }
         for customer, customer_events in sorted(by_customer.items())
     }
-
-
-def load_json(path: Path) -> Any:
-    with path.open("r", encoding="utf-8") as handle:
-        return json.load(handle)
 
 
 def demo() -> None:

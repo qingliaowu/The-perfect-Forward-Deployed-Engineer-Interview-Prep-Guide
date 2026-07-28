@@ -24,6 +24,8 @@ import math
 import re
 from typing import Any
 
+from shared_utils import combined_text, contains_any
+
 
 class Intent(str, Enum):
     INTEGRATION_OUTAGE = "integration_outage"
@@ -90,28 +92,28 @@ def tokenize(text: str) -> set[str]:
 
 
 def classify_intent(ticket: Ticket) -> Intent:
-    text = f"{ticket.subject} {ticket.body}".lower()
-    if any(word in text for word in ["sync", "salesforce", "webhook", "integration", "outage", "down"]):
+    text = combined_text(ticket.subject, ticket.body)
+    if contains_any(text, ["sync", "salesforce", "webhook", "integration", "outage", "down"]):
         return Intent.INTEGRATION_OUTAGE
-    if any(word in text for word in ["soc2", "security", "audit", "retention", "sso", "privacy"]):
+    if contains_any(text, ["soc2", "security", "audit", "retention", "sso", "privacy"]):
         return Intent.SECURITY_REVIEW
-    if any(word in text for word in ["invoice", "billing", "payment", "contract"]):
+    if contains_any(text, ["invoice", "billing", "payment", "contract"]):
         return Intent.BILLING
-    if any(word in text for word in ["how do i", "configure", "setup", "set up", "docs"]):
+    if contains_any(text, ["how do i", "configure", "setup", "set up", "docs"]):
         return Intent.HOW_TO
     return Intent.UNKNOWN
 
 
 def has_risky_content(ticket: Ticket) -> bool:
-    text = f"{ticket.subject} {ticket.body}".lower()
-    return any(pattern in text for pattern in RISKY_PATTERNS)
+    text = combined_text(ticket.subject, ticket.body)
+    return contains_any(text, RISKY_PATTERNS)
 
 
 def retrieve_articles(ticket: Ticket, articles: list[Article], limit: int = 2) -> list[tuple[Article, float]]:
-    query_tokens = tokenize(f"{ticket.subject} {ticket.body}")
+    query_tokens = tokenize(combined_text(ticket.subject, ticket.body))
     scored: list[tuple[Article, float]] = []
     for article in articles:
-        article_tokens = tokenize(f"{article.title} {article.body} {' '.join(article.tags)}")
+        article_tokens = tokenize(combined_text(article.title, article.body, " ".join(article.tags)))
         overlap = len(query_tokens & article_tokens)
         if overlap == 0:
             continue

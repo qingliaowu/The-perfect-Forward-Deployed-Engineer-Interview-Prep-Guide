@@ -22,17 +22,11 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
-from enum import Enum
 import json
 from pathlib import Path
 from typing import Any
 
-
-class Severity(str, Enum):
-    LOW = "low"
-    MEDIUM = "medium"
-    HIGH = "high"
-    CRITICAL = "critical"
+from shared_utils import Severity, combined_text, load_json
 
 
 SEVERITY_POINTS = {
@@ -97,7 +91,7 @@ def parse_ticket(raw: dict[str, Any]) -> Ticket:
 
 
 def keyword_score(ticket: Ticket) -> int:
-    text = f"{ticket.subject} {ticket.description}".lower()
+    text = combined_text(ticket.subject, ticket.description)
     return sum(points for keyword, points in KEYWORD_POINTS.items() if keyword in text)
 
 
@@ -191,8 +185,7 @@ def demo_tickets() -> list[dict[str, Any]]:
 
 
 def load_tickets(path: Path) -> list[dict[str, Any]]:
-    with path.open("r", encoding="utf-8") as handle:
-        data = json.load(handle)
+    data = load_json(path)
     if not isinstance(data, list):
         raise ValueError("input JSON must be a list of ticket objects")
     return data
