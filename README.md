@@ -188,6 +188,15 @@ Start with the dedicated basics track:
 - [javascript_basics_drills.js](javascript_basics_drills.js): runnable JavaScript basics and async/data drills
 - [typescript_basics_drills.ts](typescript_basics_drills.ts): TypeScript typing, unions, generics, and API contracts
 - [sql_basics_drills.sql](sql_basics_drills.sql): runnable SQLite practice for joins, grouping, CTEs, and window functions
+- [tests/](tests): pytest unit tests for the Python drills and prototypes
+
+### Running The Tests
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+python3 -m pytest
+python3 -m pytest --cov=. --cov-report=term-missing
+```
 
 ### 1. Python 3 Engineering
 
