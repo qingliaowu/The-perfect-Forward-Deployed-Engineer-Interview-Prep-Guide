@@ -34,7 +34,10 @@ class UsageEvent:
 
 def parse_iso_datetime(value: str) -> datetime:
     """Parse a basic ISO-8601 timestamp and normalize it to UTC."""
-    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError(f"invalid ISO-8601 timestamp {value!r}: {exc}") from exc
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=timezone.utc)
     return parsed.astimezone(timezone.utc)
@@ -47,6 +50,8 @@ def normalize_customer_name(value: str) -> str:
 def parse_usage_events(raw_events: Iterable[dict[str, Any]]) -> list[UsageEvent]:
     events: list[UsageEvent] = []
     for index, raw in enumerate(raw_events):
+        if not isinstance(raw, dict):
+            raise ValueError(f"event {index} must be a mapping, got {type(raw).__name__}")
         try:
             event = UsageEvent(
                 customer=normalize_customer_name(str(raw["customer"])),
@@ -56,6 +61,8 @@ def parse_usage_events(raw_events: Iterable[dict[str, Any]]) -> list[UsageEvent]
             )
         except KeyError as exc:
             raise ValueError(f"event {index} is missing required field {exc}") from exc
+        except ValueError as exc:
+            raise ValueError(f"event {index} is invalid: {exc}") from exc
 
         if not event.customer or not event.user_id or not event.feature:
             raise ValueError(f"event {index} has an empty required field")
@@ -92,8 +99,13 @@ def adoption_summary(events: list[UsageEvent]) -> dict[str, Any]:
 
 
 def load_json(path: Path) -> Any:
-    with path.open("r", encoding="utf-8") as handle:
-        return json.load(handle)
+    try:
+        with path.open("r", encoding="utf-8") as handle:
+            return json.load(handle)
+    except OSError as exc:
+        raise ValueError(f"cannot read {path}: {exc}") from exc
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"invalid JSON in {path}: {exc}") from exc
 
 
 def demo() -> None:

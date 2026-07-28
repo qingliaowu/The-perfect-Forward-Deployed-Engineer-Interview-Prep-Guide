@@ -37,8 +37,22 @@ const severityPoints = {
 };
 
 function scoreTicket(ticket) {
-  const base = severityPoints[ticket.severity] ?? 0;
-  const revenueBoost = ticket.arr >= 500000 ? 30 : ticket.arr >= 100000 ? 20 : 0;
+  if (!Object.prototype.hasOwnProperty.call(severityPoints, ticket.severity)) {
+    throw new Error(
+      `ticket ${ticket.id}: unknown severity "${ticket.severity}"; expected one of ${Object.keys(severityPoints).join(", ")}`,
+    );
+  }
+  if (!Array.isArray(ticket.tags)) {
+    throw new TypeError(`ticket ${ticket.id}: tags must be an array`);
+  }
+
+  const base = severityPoints[ticket.severity];
+  const arr = Number(ticket.arr ?? 0);
+  if (!Number.isFinite(arr)) {
+    throw new TypeError(`ticket ${ticket.id}: arr must be a number`);
+  }
+
+  const revenueBoost = arr >= 500000 ? 30 : arr >= 100000 ? 20 : 0;
   const vipBoost = ticket.tags.includes("vip") ? 15 : 0;
   return base + revenueBoost + vipBoost;
 }
@@ -74,8 +88,13 @@ async function fetchPage(cursor) {
     start: { items: ["doc-1", "doc-2"], nextCursor: "page-2" },
     "page-2": { items: ["doc-3"], nextCursor: null },
   };
+  const key = cursor ?? "start";
+  if (!Object.prototype.hasOwnProperty.call(pages, key)) {
+    throw new Error(`unknown pagination cursor "${key}"`);
+  }
+
   await new Promise((resolve) => setTimeout(resolve, 5));
-  return pages[cursor ?? "start"];
+  return pages[key];
 }
 
 async function fetchAllPages() {
