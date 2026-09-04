@@ -185,6 +185,9 @@ Start with the dedicated basics track:
 
 - [foundations_basics.md](foundations_basics.md): Python, JavaScript, TypeScript, and SQL study plan
 - [python_foundations_drills.py](python_foundations_drills.py): runnable Python basics and data drills
+- [python_dsa_foundations.md](python_dsa_foundations.md): complete Python DSA curriculum mapped to Customer-Facing AI work
+- [python_dsa_drills.py](python_dsa_drills.py): runnable structures, searches, sorts, graphs, top-k, and workflow ordering
+- [tests/test_python_dsa_drills.py](tests/test_python_dsa_drills.py): unit tests and edge cases for the DSA implementations
 - [javascript_basics_drills.js](javascript_basics_drills.js): runnable JavaScript basics and async/data drills
 - [typescript_basics_drills.ts](typescript_basics_drills.ts): TypeScript typing, unions, generics, and API contracts
 - [sql_basics_drills.sql](sql_basics_drills.sql): runnable SQLite practice for joins, grouping, CTEs, and window functions
@@ -222,6 +225,8 @@ Practice:
 
 ```bash
 python3 python_foundations_drills.py
+python3 python_dsa_drills.py
+python3 -m unittest discover -s tests -p 'test_python_dsa_drills.py' -v
 python3 customer_ticket_triage.py --demo
 python3 ai_support_assistant_eval.py --demo
 ```
@@ -383,6 +388,15 @@ Interview signal:
 Outcomes:
 
 - Build enough algorithm skill for coding interviews and real integration problems.
+- Complete the [Python DSA foundations track](python_dsa_foundations.md), based on the [W3Schools DSA with Python sequence](https://www.w3schools.com/python/python_dsa.asp).
+
+Core sequence:
+
+- lists and arrays, stacks, queues, linked lists, and hash tables
+- trees, binary trees, binary search trees, and AVL trees
+- graphs with BFS and DFS
+- linear search and binary search
+- bubble, selection, insertion, quick, counting, radix, and merge sort
 
 Focus patterns:
 
@@ -409,6 +423,7 @@ Weekly target:
 - 12 focused problems.
 - 2 timed mocks.
 - Re-solve every missed problem after 48 hours.
+- Run all DSA unit tests and add at least five edge cases.
 
 ### Week 5: Retrieval-Augmented Generation
 

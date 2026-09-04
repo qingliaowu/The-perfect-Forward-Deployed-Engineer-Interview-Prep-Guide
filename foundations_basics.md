@@ -8,6 +8,8 @@ Run the drills:
 
 ```bash
 python3 python_foundations_drills.py
+python3 python_dsa_drills.py
+python3 -m unittest discover -s tests -p 'test_python_dsa_drills.py' -v
 node javascript_basics_drills.js
 sqlite3 < sql_basics_drills.sql
 ```
@@ -57,6 +59,35 @@ Interview explanation pattern:
 
 ```text
 I would keep parsing, validation, scoring, and output formatting separate so each part can be tested. For production, I would add structured logs, schema validation, retries around external calls, and metrics for success/failure counts.
+```
+
+## Python Data Structures and Algorithms
+
+Follow the [dedicated DSA track](python_dsa_foundations.md) after Python basics. It maps the [W3Schools Python DSA curriculum](https://www.w3schools.com/python/python_dsa.asp) to coding interviews and practical AI/customer systems.
+
+Must know:
+
+- lists/arrays, stacks, queues, linked lists, and hash tables
+- trees, BSTs, AVL trees, and graph traversal
+- linear and binary search
+- elementary, divide-and-conquer, and integer sorting algorithms
+- interview patterns: hash maps, BFS/DFS, heaps, intervals, and topological sort
+- time and space complexity with clearly defined inputs
+
+Practice tasks:
+
+- return top-k retrieval results with a heap
+- order agent tools by dependency and detect cycles
+- traverse an enterprise permission graph
+- rank support tickets and merge maintenance intervals
+- explain when Python built-ins are preferable to a custom implementation
+
+Interview explanation pattern:
+
+```text
+I will start with a correct baseline, define the input size, and choose the simplest
+data structure that meets the constraints. Then I will test edge cases, state time
+and space complexity, and explain what I would use in production Python.
 ```
 
 ## JavaScript Basics
@@ -173,28 +204,35 @@ I would first define the metric precisely, then write the simplest query that pr
 - Add validation for missing timestamps.
 - Explain the difference between a list, dict, set, and tuple.
 
-### Days 3-4: JavaScript
+### Days 3-4: Python DSA
+
+- Read `python_dsa_foundations.md` and run the DSA drills and tests.
+- Reimplement one structure, one graph traversal, and two sorting algorithms.
+- Solve four role-relevant interview problems.
+- Explain average and worst-case complexity aloud.
+
+### Days 5-6: JavaScript
 
 - Run and modify `javascript_basics_drills.js`.
 - Add one more API page to the mock client.
 - Add an error case.
 - Explain `map`, `filter`, `reduce`, and `async` / `await`.
 
-### Days 5-6: TypeScript
+### Days 7-8: TypeScript
 
 - Read `typescript_basics_drills.ts`.
 - Add one new model action type.
 - Add one new API result variant.
 - Explain discriminated unions and why `unknown` is safer than `any`.
 
-### Days 7-8: SQL
+### Days 9-10: SQL
 
 - Run `sqlite3 < sql_basics_drills.sql`.
 - Add a new customer, tickets, and events.
 - Write one new query for AI answer quality.
 - Explain joins, grouping, CTEs, and window functions.
 
-### Days 9-10: Integration
+### Days 11-14: Integration
 
 Build a tiny end-to-end workflow:
 
@@ -208,10 +246,10 @@ Build a tiny end-to-end workflow:
 You are ready when you can:
 
 - write Python without looking up basic syntax
+- choose and explain practical data structures and algorithms
 - explain async JavaScript clearly
 - model API responses in TypeScript
 - write SQL joins and aggregations
 - debug malformed JSON
 - explain how data quality affects AI output
 - connect language fundamentals to customer-facing AI systems
-
