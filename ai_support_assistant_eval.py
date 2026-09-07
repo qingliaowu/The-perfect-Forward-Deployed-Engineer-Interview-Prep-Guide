@@ -241,6 +241,9 @@ def demo_eval_cases() -> list[EvalCase]:
 
 
 def run_eval(cases: list[EvalCase], articles: list[Article]) -> dict[str, Any]:
+    if not cases:
+        raise ValueError("eval requires at least one case")
+
     answers = [answer_ticket(case.ticket, articles) for case in cases]
     intent_correct = sum(
         1 for case, answer in zip(cases, answers) if case.expected_intent == answer.intent

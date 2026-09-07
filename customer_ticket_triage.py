@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from enum import Enum
 import json
 from pathlib import Path
+import sys
 from typing import Any
 
 
@@ -71,7 +72,10 @@ class TriageResult:
     action: str
 
 
-def parse_ticket(raw: dict[str, Any]) -> Ticket:
+def parse_ticket(raw: Any) -> Ticket:
+    if not isinstance(raw, dict):
+        raise ValueError(f"ticket must be a JSON object, got {type(raw).__name__}")
+
     required = ["id", "customer", "severity", "subject", "description"]
     missing = [field for field in required if field not in raw]
     if missing:
@@ -83,8 +87,16 @@ def parse_ticket(raw: dict[str, Any]) -> Ticket:
         allowed = ", ".join(item.value for item in Severity)
         raise ValueError(f"invalid severity {raw['severity']!r}; expected {allowed}") from exc
 
-    tags = tuple(str(tag).strip().lower() for tag in raw.get("tags", []) if str(tag).strip())
-    arr = int(raw.get("arr", 0))
+    raw_tags = raw.get("tags", [])
+    if not isinstance(raw_tags, list):
+        raise ValueError(f"tags must be a list, got {type(raw_tags).__name__}")
+    tags = tuple(str(tag).strip().lower() for tag in raw_tags if str(tag).strip())
+
+    raw_arr = raw.get("arr", 0)
+    try:
+        arr = int(raw_arr)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"invalid arr {raw_arr!r}; expected an integer") from exc
     return Ticket(
         id=str(raw["id"]).strip(),
         customer=str(raw["customer"]).strip(),
@@ -190,12 +202,28 @@ def demo_tickets() -> list[dict[str, Any]]:
     ]
 
 
-def load_tickets(path: Path) -> list[dict[str, Any]]:
-    with path.open("r", encoding="utf-8") as handle:
-        data = json.load(handle)
+def load_tickets(path: Path) -> list[Any]:
+    try:
+        with path.open("r", encoding="utf-8") as handle:
+            data = json.load(handle)
+    except OSError as exc:
+        raise ValueError(f"cannot read ticket file {path}: {exc}") from exc
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"invalid JSON in {path}: {exc}") from exc
+
     if not isinstance(data, list):
         raise ValueError("input JSON must be a list of ticket objects")
     return data
+
+
+def parse_tickets(raw_tickets: list[Any]) -> list[Ticket]:
+    tickets: list[Ticket] = []
+    for index, raw in enumerate(raw_tickets):
+        try:
+            tickets.append(parse_ticket(raw))
+        except ValueError as exc:
+            raise ValueError(f"ticket {index}: {exc}") from exc
+    return tickets
 
 
 def main() -> None:
@@ -205,13 +233,22 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.demo:
-        raw_tickets = demo_tickets()
+        raw_tickets: list[Any] = list(demo_tickets())
     elif args.input:
-        raw_tickets = load_tickets(args.input)
+        try:
+            raw_tickets = load_tickets(args.input)
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            raise SystemExit(2) from exc
     else:
         parser.error("provide --demo or --input tickets.json")
 
-    tickets = [parse_ticket(raw) for raw in raw_tickets]
+    try:
+        tickets = parse_tickets(raw_tickets)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
+
     results = [triage(ticket) for ticket in tickets]
     print(json.dumps(summarize(results), indent=2))
 

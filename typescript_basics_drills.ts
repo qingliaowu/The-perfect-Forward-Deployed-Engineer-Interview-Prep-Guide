@@ -3,7 +3,8 @@
 // This file is intentionally dependency-free. Read it as a typed reference or
 // compile it in your own TypeScript setup.
 
-type Severity = "low" | "medium" | "high" | "critical";
+const SEVERITIES = ["low", "medium", "high", "critical"] as const;
+type Severity = (typeof SEVERITIES)[number];
 type RiskLevel = "low" | "medium" | "high";
 
 interface SupportTicket {
@@ -72,14 +73,45 @@ function groupBy<T, K extends string | number>(items: T[], keyFn: (item: T) => K
   );
 }
 
+function isSeverity(value: unknown): value is Severity {
+  return SEVERITIES.includes(value as Severity);
+}
+
 function parseUnknownTicket(value: unknown): ApiResult<SupportTicket> {
   if (typeof value !== "object" || value === null) {
     return { ok: false, error: "ticket must be an object", retryable: false };
   }
 
-  const candidate = value as Partial<SupportTicket>;
-  if (!candidate.id || !candidate.customer || !candidate.severity) {
-    return { ok: false, error: "ticket missing required fields", retryable: false };
+  const candidate = value as Record<string, unknown>;
+  const missing = ["id", "customer", "severity"].filter((field) => !candidate[field]);
+  if (missing.length > 0) {
+    return {
+      ok: false,
+      error: `ticket missing required fields: ${missing.join(", ")}`,
+      retryable: false,
+    };
+  }
+
+  if (typeof candidate.id !== "string" || typeof candidate.customer !== "string") {
+    return { ok: false, error: "ticket id and customer must be strings", retryable: false };
+  }
+
+  if (!isSeverity(candidate.severity)) {
+    return {
+      ok: false,
+      error: `invalid severity ${JSON.stringify(candidate.severity)}; expected ${SEVERITIES.join(", ")}`,
+      retryable: false,
+    };
+  }
+
+  const rawTags = candidate.tags ?? [];
+  if (!Array.isArray(rawTags) || rawTags.some((tag) => typeof tag !== "string")) {
+    return { ok: false, error: "tags must be an array of strings", retryable: false };
+  }
+
+  const arr = candidate.arr;
+  if (arr !== undefined && (typeof arr !== "number" || !Number.isFinite(arr))) {
+    return { ok: false, error: "arr must be a finite number", retryable: false };
   }
 
   return {
@@ -88,10 +120,10 @@ function parseUnknownTicket(value: unknown): ApiResult<SupportTicket> {
       id: candidate.id,
       customer: candidate.customer,
       severity: candidate.severity,
-      subject: candidate.subject ?? "",
-      body: candidate.body ?? "",
-      tags: candidate.tags ?? [],
-      arr: candidate.arr,
+      subject: typeof candidate.subject === "string" ? candidate.subject : "",
+      body: typeof candidate.body === "string" ? candidate.body : "",
+      tags: rawTags as string[],
+      arr,
     },
   };
 }
